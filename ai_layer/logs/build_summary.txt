@@ -1,0 +1,23 @@
+ExecuTorch AI Layer Build Summary (GitHub Actions)
+==================================================
+Build Timestamp: 20251201_142107
+Workflow: Build AI Layer
+Run ID: 19825768795
+Commit: 112f18a6883ebe6d9e5d1a468c04a80bbe9fa2f6
+Branch: refs/heads/main
+Build Status: SUCCESS
+
+Log Files Generated:
+- Main build log: ai_layer/logs/build.log
+- Model conversion: ai_layer/logs/model_conversion.log
+- Stage1 build: ai_layer/logs/stage1_build.log  
+- Stage2 build: ai_layer/logs/stage2_build.log
+- Package artifacts: ai_layer/logs/package_artifacts.log
+- Model to header: ai_layer/logs/model_to_header.log
+- Generate report: ai_layer/logs/generate_report.log
+
+Outputs Generated:
+- AI Layer libraries: ai_layer/engine/lib/
+- AI Layer headers: ai_layer/engine/include/
+- Model header: ai_layer/model/model_pte.h
+- Build report: ai_layer/REPORT.md

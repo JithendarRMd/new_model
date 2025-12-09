@@ -1,0 +1,171 @@
+{
+    "version": "2.0.0",
+    "inputs": [
+        {
+            "id": "discoverCOM",
+            "type": "pickString",
+            "description": "Select COM Port for SETOOLS?",
+            "options": [
+                {
+                    "label": "Yes - Enable COM Port Discovery using command option",
+                    "value": "-d"
+                },
+                {
+                    "label": "No - COM port is already selected",
+                    "value": ""
+                }
+            ],
+            "default": ""
+        }
+    ],
+    "tasks": [
+        {
+            "label": "Docker: Build ExecuTorch ARM Builder Image",
+            "type": "shell",
+            "command": "docker",
+            "args": [
+                "build",
+                "-f",
+                ".docker/Dockerfile",
+                "-t",
+                "executorch-arm-builder",
+                "."
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "problemMatcher": [],
+            "detail": "Build the ExecuTorch ARM Docker container image",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            }
+        },
+        {
+            "label": "Docker: Run ExecuTorch Build",
+            "type": "shell",
+            "command": "docker",
+            "args": [
+                "run",
+                "--rm",
+                "-v",
+                "${workspaceFolder}:/workspace2",
+                "executorch-arm-builder:latest",
+                "/workspace2/scripts/local_workflow.sh"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "problemMatcher": [],
+            "detail": "Run the ExecuTorch build process in Docker container",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Docker: Build ExecuTorch ARM Builder Image"
+        },
+        {
+            "label": "Alif: Install M55_HE or M55_HP debug stubs (single core configuration)",
+            "type": "shell",
+            "command": [
+                "cp './.alif/M55_HE_mram_cfg.json' '${config:alif.setools.root}/build/config/M55_HE_mram_cfg.json';",
+                "cp './.alif/M55_HP_mram_cfg.json' '${config:alif.setools.root}/build/config/M55_HP_mram_cfg.json';",
+                "cp './.alif/M55_HP_mram_stub.bin' '${config:alif.setools.root}/build/images/M55_HP_mram_stub.bin';",
+                "cp './.alif/M55_HE_mram_stub.bin' '${config:alif.setools.root}/build/images/M55_HE_mram_stub.bin';",
+                "cd '${config:alif.setools.root}';",
+                "./app-gen-toc -f 'build/config/${command:cmsis-csolution.getProcessorName}_mram_cfg.json';",
+                "./app-write-mram -p ${input:discoverCOM};"
+            ],
+            "windows": {
+                "options": {
+                    "shell": {
+                        "executable": "powershell.exe",
+                        "args": [
+                            "-Command"
+                        ]
+                    }
+                }
+            },
+            "linux": {
+                "options": {
+                    "shell": {
+                        "executable": "/bin/bash",
+                        "args": [
+                            "-c"
+                        ]
+                    }
+                }
+            },
+            "osx": {
+                "options": {
+                    "shell": {
+                        "executable": "/bin/bash",
+                        "args": [
+                            "-c"
+                        ]
+                    }
+                }
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Alif: Install M55_HE and M55_HP debug stubs (dual core configuration)",
+            "type": "shell",
+            "command": [
+                "cp './.alif/M55_HP_HE_mram_cfg.json' '${config:alif.setools.root}/build/config/M55_HP_HE_mram_cfg.json';",
+                "cp './.alif/M55_HP_mram_stub.bin' '${config:alif.setools.root}/build/images/M55_HP_mram_stub.bin';",
+                "cp './.alif/M55_HE_mram_stub.bin' '${config:alif.setools.root}/build/images/M55_HE_mram_stub.bin';",
+                "cd '${config:alif.setools.root}';",
+                "./app-gen-toc -f 'build/config/M55_HP_HE_mram_cfg.json';",
+                "./app-write-mram -p ${input:discoverCOM};"
+            ],
+            "windows": {
+                "options": {
+                    "shell": {
+                        "executable": "powershell.exe",
+                        "args": [
+                            "-Command"
+                        ]
+                    }
+                }
+            },
+            "linux": {
+                "options": {
+                    "shell": {
+                        "executable": "/bin/bash",
+                        "args": [
+                            "-c"
+                        ]
+                    }
+                }
+            },
+            "osx": {
+                "options": {
+                    "shell": {
+                        "executable": "/bin/bash",
+                        "args": [
+                            "-c"
+                        ]
+                    }
+                }
+            },
+            "problemMatcher": []
+        }
+    ]
+}
